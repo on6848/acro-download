@@ -1,0 +1,14 @@
+{
+  "name": "acrobat-bulk-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "express": "^5.1.0",
+    "playwright": "^1.55.0"
+  }
+}

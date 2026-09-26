@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: acrobat-bulk-downloader
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /health
