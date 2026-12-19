@@ -1,5 +1,7 @@
 # Acrobat PDF まとめて保存
 
+![画面](screenshot.png)
+
 スマホのブラウザで、複数のAdobe Acrobat / Document Cloud共有URLを貼り付け、
 取得できたPDFをZIPでまとめて保存する小さなWebアプリです。
 
