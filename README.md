@@ -1,8 +1,25 @@
 # Acrobat PDF まとめて保存
 
-Adobe Acrobat / Document Cloud の共有 URL を複数貼り付けると、サーバーがヘッドレスブラウザで PDF を取得し、1 つの ZIP にまとめて返す Web アプリである。スマホのブラウザから使う前提で作っており、Render の無料プランで動かす。
+Adobe の共有 URL を貼り付けると、複数の PDF を 1 つの ZIP にまとめて保存する Web アプリである。
 
 ![画面](screenshot.png)
+
+## 概要
+
+- **課題**：Adobe Acrobat の共有リンクで受け取った PDF は、スマホのブラウザでは 1 件ずつビューアを開いて保存する必要があり、件数が多いと手間がかかる。
+- **作ったもの**：共有 URL をまとめて貼り付けて 1 回押すと、取得できた PDF と URL ごとの成否の記録が 1 つの ZIP で保存される。URL の前後に文章が混ざっていても、画面側で URL のみを抜き出す。
+- **工夫した点**：サーバーのヘッドレスブラウザ（Playwright の Chromium）で共有ページを開き、7 種類のセレクター（`aria-label`・`title`・ボタンの文字）でダウンロードボタンを探す。ボタンがない場合は、読み込み済みのリソースから PDF の候補を最大 25 件取得し、先頭が `%PDF-` のものを PDF と判定する。
+- **規模・成果**：1 回に最大 50 件の URL を処理する。サーバーは `server.js` の 1 ファイル（239 行）であり、Render の無料プランで Docker のコンテナとして動く。
+
+## 使った技術
+
+| 技術 | 用途 |
+|---|---|
+| Node.js・Express 5 | API（`POST /api/download`、`GET /health`）と画面の配信 |
+| Playwright（Chromium） | 共有ページを開き、PDF を保存する |
+| archiver | 取得した PDF と記録を ZIP にまとめ、そのまま応答として送る |
+| HTML・JavaScript | URL を貼り付ける画面（ライブラリなし） |
+| Docker・Render | Playwright 公式のイメージで動かし、無料プランで公開する |
 
 ## 処理の流れ
 
