@@ -13,6 +13,23 @@ Adobe の共有 URL を貼り付けると、複数の PDF を 1 つの ZIP に�
 
 ## 使った技術
 
+```mermaid
+flowchart LR
+  subgraph br["スマホ・PC のブラウザ"]
+    ui["URL を貼り付ける画面<br>HTML・JavaScript"]
+  end
+  subgraph render["Render（Docker のコンテナ）"]
+    ex["API と画面の配信<br>Node.js・Express 5"]
+    pw["Playwright<br>Chromium"]
+    zip["archiver<br>ZIP の作成"]
+    ex --> pw -- "PDF" --> zip
+  end
+  adobe["Adobe の共有ページ"]
+  ui -- "POST /api/download" --> ex
+  pw <--> adobe
+  zip -- "ZIP" --> ui
+```
+
 | 技術 | 用途 |
 |---|---|
 | Node.js・Express 5 | API（`POST /api/download`、`GET /health`）と画面の配信 |
