@@ -9,7 +9,7 @@ Adobe Acrobat / Document Cloud の共有 URL を複数貼り付けると、サ�
 ```mermaid
 sequenceDiagram
   actor U as 利用者（スマホのブラウザ）
-  participant P as index.html
+  participant P as public/index.html
   participant S as server.js（Express）
   participant B as Chromium（Playwright）
   participant A as Adobe の共有ページ
@@ -36,14 +36,11 @@ ZIP には、取得できた PDF と、URL ごとの成否を記録した `_down
 
 | ファイル | 役割 |
 |---|---|
-| `index.html` | URL を貼り付ける画面。文章が混ざっていても URL だけを抜き出し、件数を表示する |
+| `public/index.html` | URL を貼り付ける画面。文章が混ざっていても URL だけを抜き出し、件数を表示する |
 | `server.js` | `POST /api/download`（PDF の取得と ZIP の作成）と `GET /health`（死活監視）を提供する |
 | `Dockerfile` | Playwright 公式のイメージ（v1.55.0）を土台に、`node server.js` を起動する |
 | `render.yaml` | Render の Blueprint の設定（Docker、無料プラン、`/health` で死活監視） |
 | `screenshot.png` | README とリンクのカバー画像に使う画面の撮影 |
-
-> [!WARNING]
-> `server.js` は `public/` フォルダーを静的ファイルとして配信する。今のリポジトリでは `index.html` が直下にあるため、そのままでは `/` を開いても画面が表示されない。`index.html` を `public/index.html` に移すと表示される。
 
 ## 動かし方
 
