@@ -39,6 +39,18 @@ function safeFilename(name, fallback) {
   return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : `${cleaned}.pdf`;
 }
 
+// 同じ名前の PDF を上書きしないように、使用済みの名前には「 (2)」からの番号を付ける。
+// Windows と macOS での展開時の上書きも防ぐため、大文字と小文字は区別しない。
+function uniqueFilename(dir, filename) {
+  const used = new Set(fs.readdirSync(dir).map(f => f.toLowerCase()));
+  const { name, ext } = path.parse(filename);
+  let candidate = filename;
+  for (let n = 2; used.has(candidate.toLowerCase()); n++) {
+    candidate = `${name} (${n})${ext}`;
+  }
+  return candidate;
+}
+
 async function downloadOne(context, url, outDir, index) {
   const page = await context.newPage();
   const result = { url, ok: false, filename: null, error: null };
@@ -99,7 +111,7 @@ async function downloadOne(context, url, outDir, index) {
           if (r.ok() && (ct.includes("application/pdf") || candidate.toLowerCase().includes(".pdf"))) {
             const buf = await r.body();
             if (buf.length > 1000 && buf.subarray(0, 5).toString() === "%PDF-") {
-              const filename = safeFilename(`document-${index + 1}.pdf`);
+              const filename = uniqueFilename(outDir, safeFilename(`document-${index + 1}.pdf`));
               const full = path.join(outDir, filename);
               fs.writeFileSync(full, buf);
               result.ok = true;
@@ -115,7 +127,7 @@ async function downloadOne(context, url, outDir, index) {
     }
 
     const suggested = downloaded.suggestedFilename();
-    const filename = safeFilename(suggested, `document-${index + 1}.pdf`);
+    const filename = uniqueFilename(outDir, safeFilename(suggested, `document-${index + 1}.pdf`));
     const full = path.join(outDir, filename);
     await downloaded.saveAs(full);
 
